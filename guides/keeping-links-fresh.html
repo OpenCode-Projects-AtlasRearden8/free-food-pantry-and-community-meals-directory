@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keeping Links Fresh: A Maintenance Routine for the Food Directory</title>
+  <meta name="description" content="A simple monthly and quarterly routine for checking food pantry listings, fixing broken links, and keeping a community food directory honest.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to the guide</a>
+  <header class="hero no-print">
+    <div class="wrap">
+      <p class="eyebrow">Free food, no judgment</p>
+      <h1>Keeping Links Fresh</h1>
+      <p class="lede">A directory is only useful if the hours are real and the doors still open. This is the routine for checking listings, fixing them, and telling people when something changes.</p>
+      <div class="hero-actions">
+        <a class="button" href="../index.html">Back to the directory</a>
+        <a class="button button-quiet" href="../FREEBIES.md">Markdown version</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="guide" id="guide">
+      <p class="guide-meta">Part of the Free Food Pantry &amp; Community Meals Directory · Last reviewed 2026-12-07</p>
+
+      <p>Food listings go stale faster than almost any other kind of directory. A pantry changes its Tuesday hours. A church stops hosting a hot meal. A community fridge loses its host. A phone number is disconnected. If a directory does not say when it was checked, a hungry person cannot tell whether the information is current. That is the problem this routine solves.</p>
+
+      <p>The rule is simple: every listing should have a review date, a working official link, and a note about how to verify it. The routine below is small enough to finish in an afternoon and repeatable enough to keep honest.</p>
+
+      <div class="guide-box">
+        <h2>The promise we make to readers</h2>
+        <p>We do not promise that every listing is open today. We promise that each listing points to an official organization, that the directory shows when it was last reviewed, and that we tell people to call before traveling. That is an honest promise. A promise of perfect accuracy would not be.</p>
+      </div>
+
+      <h2>How often to check</h2>
+      <h3>Monthly: a quick pass</h3>
+      <ul>
+        <li>Open the <a href="../index.html">directory</a> and scan for listings in regions where seasons, school schedules, or holidays change service.</li>
+        <li>Click each listing's official link. If it loads the right organization, mark it as seen this month.</li>
+        <li>Check the organization's home page for a banner about closures, waitlists, or changed hours.</li>
+        <li>Look for news about a pantry closing, a fridge being removed, or a program pausing intake.</li>
+        <li>Update the review date in <a href="../data/entries.json">data/entries.json</a> only for listings you actually checked.</li>
+      </ul>
+
+      <h3>Quarterly: a deeper pass</h3>
+      <ul>
+        <li>Call a sample of listings, especially ones with phone numbers or appointment requirements. Ask two questions: “Are your hours still correct?” and “What should someone bring for a first visit?”</li>
+        <li>Confirm that the organization still serves the region named in the listing.</li>
+        <li>Check whether the language information is still accurate. A website translated into Spanish does not always mean a Spanish-speaking volunteer is at the door.</li>
+        <li>Review the “what to bring” field. If a site now accepts a photo ID or no longer asks for proof of address, update it.</li>
+        <li>Remove or replace listings that are permanently closed. Do not leave a dead listing with a note that says “maybe.”</li>
+      </ul>
+
+      <h3>Annually: a full reset</h3>
+      <ul>
+        <li>Re-read the whole directory for tone, accuracy, and missing regions.</li>
+        <li>Ask a local librarian, food bank, or 211 specialist to review the entries for your area.</li>
+        <li>Check that the privacy note, disclaimer, and license are still accurate.</li>
+        <li>Run the build and test commands from the <a href="../README.md">README</a>.</li>
+      </ul>
+
+      <h2>How to check one listing</h2>
+      <ol>
+        <li><strong>Open the official link.</strong> Confirm that the page belongs to the organization named in the listing. If it redirects to a different organization, find out why before you keep the link.</li>
+        <li><strong>Find the food page.</strong> Look for “Find Food,” “Get Help,” “Locations,” or a pantry locator. If the home page is the only working page, link to the home page and say so in the notes.</li>
+        <li><strong>Confirm the region.</strong> A food bank may cover a whole state, while a pantry may serve one ZIP code. Do not let a broad food bank listing stand in for a specific pantry without saying so.</li>
+        <li><strong>Check the hours and contact information.</strong> If the site publishes hours, compare them with the listing. If it does not, say “call to confirm” rather than inventing a schedule.</li>
+        <li><strong>Write down what changed.</strong> Include the date and the source, such as “website, 2026-12-07” or “phone call, 2026-12-07.” Do not record a change you did not verify.</li>
+        <li><strong>Update the data file, not the generated HTML.</strong> The HTML and Markdown are built from <a href="../data/entries.json">data/entries.json</a>. Editing the generated files directly will be overwritten on the next build.</li>
+      </ol>
+
+      <h2>What to do when a link breaks</h2>
+      <p>A broken link is not always a closed organization. The site may have moved, changed its domain, or reorganized its pages. Try the organization's home page, search for the organization by name, or call the phone number if one is listed. If the organization has clearly closed, remove the listing and note the date in the commit message. If you cannot tell, replace the dead link with a working official page and add a note that says the previous link changed.</p>
+
+      <p>If a phone number is disconnected, do not assume the pantry is closed. Look for a new number on the organization's website or social media. If you still cannot confirm, mark the listing as needing review rather than presenting it as current. The directory should never make a person travel to a site that may not exist.</p>
+
+      <h2>The technical routine</h2>
+      <p>The project uses Node.js 18 or newer and has no runtime dependencies. From the project folder, run:</p>
+      <pre><code>npm run build
+npm test
+npm run check:links</code></pre>
+      <p><code>npm run build</code> regenerates <code>index.html</code> and <code>FREEBIES.md</code> from the JSON data. <code>npm test</code> runs the offline checks: required fields, categories, local links, word counts, license text, and the absence of unfinished notes. <code>npm run check:links</code> is optional and needs an internet connection. It requests each official URL and reports whether it loaded, redirected, or was blocked. Some organizations block automated requests, so a “blocked” result is not proof that the link is broken.</p>
+
+      <p>After a data change, update the <code>updated</code> field at the top of <code>data/entries.json</code>. Then run the build and tests again. If you add a new listing, give it a unique <code>id</code>, a category from the existing list, and a working <code>https</code> URL. If you add a new category, update the build script's category list and labels so the page and Markdown stay consistent.</p>
+
+      <h2>A simple maintenance log</h2>
+      <p>Keep a short log in the commit history or a plain text file. A useful entry answers four questions:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Listing</th>
+              <th>What changed</th>
+              <th>How it was checked</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026-12-07</td>
+              <td>Example Pantry</td>
+              <td>Tuesday hours moved from 4–6 p.m. to 5–7 p.m.</td>
+              <td>Phone call with volunteer</td>
+            </tr>
+            <tr>
+              <td>2026-12-07</td>
+              <td>Example Fridge</td>
+              <td>Old map link redirected; replaced with the host's current page.</td>
+              <td>Website, checked redirect target</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Do not put a person's name, phone number, or personal situation in the log. The log is about the listing, not about the people who use it.</p>
+
+      <h2>When to ask for help</h2>
+      <p>You do not have to maintain a directory alone. A librarian, a food bank's community relations staffer, a church volunteer, or a 211 specialist may be willing to review a region. If you share the work, give each person a small, clear area and ask them to record the date and source of every change. The goal is not a perfect directory. The goal is a directory that tells the truth about what it knows.</p>
+
+      <div class="guide-box">
+        <h2>The kindest thing a directory can do</h2>
+        <p>Tell people when it is unsure. A listing that says “call to confirm” is more useful than a confident listing that sends someone to a locked door. Warmth and honesty are the same project.</p>
+      </div>
+
+      <nav class="guide-nav no-print" aria-label="More guides">
+        <a href="../index.html">Directory home</a>
+        <a href="first-visit-checklist.html">First-visit checklist</a>
+        <a href="snap-wic-basics.html">SNAP &amp; WIC in plain English</a>
+        <a href="privacy-and-safety.html">Privacy &amp; safety</a>
+        <a href="../FREEBIES.md">Markdown version</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by Asdale Dynamics, LLC. Licensed under the MIT License. This is a free community resource, not legal, medical, or benefits advice.</p>
+      <p><a href="../README.md">About this project</a> · <a href="../LICENSE">License</a></p>
+    </div>
+  </footer>
+</body>
+</html>

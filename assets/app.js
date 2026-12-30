@@ -21,6 +21,12 @@ if (entriesRoot) {
     const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
     let visible = 0;
 
+    for (const filter of filters) {
+      const active = filter.dataset.filter === activeCategory;
+      filter.classList.toggle("is-active", active);
+      filter.setAttribute("aria-pressed", String(active));
+    }
+
     for (const card of cards) {
       const matchesCategory =
         activeCategory === "all" || card.dataset.category === activeCategory;
@@ -55,9 +61,6 @@ if (entriesRoot) {
   for (const filter of filters) {
     filter.addEventListener("click", () => {
       activeCategory = filter.dataset.filter;
-      for (const other of filters) {
-        other.classList.toggle("is-active", other === filter);
-      }
       applyFilters();
     });
   }
